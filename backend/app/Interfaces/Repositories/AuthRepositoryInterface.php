@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Interface\Repositories;
+namespace App\Interfaces\Repositories;
 
 use App\Models\User;
 
 interface AuthRepositoryInterface
 {
     /**
-     * Membuat akun pengguna baru
+     * Membuat akun pengguna baru.
      *
      * @param array $data
      * @return User
@@ -15,17 +15,17 @@ interface AuthRepositoryInterface
     public function create(array $data): User;
 
     /**
-     * Mencari pengguna berdasarkan email
+     * Mencari pengguna berdasarkan email.
      *
-     * @param string @email
+     * @param string $email
      * @return User|null
      */
     public function findByEmail(string $email): ?User;
 
     /**
-     * Menghapus seluruh token miliik user
+     * Menghapus seluruh token milik user.
      *
-     * Digunakan saat proses logout
+     * Digunakan saat proses logout.
      *
      * @param User $user
      * @return void

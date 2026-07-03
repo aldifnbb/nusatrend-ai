@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Helpers\ApiResponse;
 use App\Http\Requests\BusinessProfileRequest;
 use App\Http\Resources\BusinessProfileResource;
 use App\Interfaces\Services\BusinessProfileServiceInterface;
@@ -24,7 +25,10 @@ class BusinessProfileController extends Controller
     {
         $businessProfile = $this->service->getByUser($request->user()->id);
 
-        return BusinessProfileResource::make($businessProfile);
+        return ApiResponse::success(
+            'Business profile berhasil diambil.',
+            new BusinessProfileResource($businessProfile)
+        );
     }
 
     /**
@@ -39,7 +43,10 @@ class BusinessProfileController extends Controller
 
         $businessProfile = $this->service->create($data);
 
-        return BusinessProfileResource::make($businessProfile);
+        return ApiResponse::success(
+            'Business profile berhasil diambil.',
+            new BusinessProfileResource($businessProfile)
+        );
     }
 
         /**
@@ -57,9 +64,11 @@ class BusinessProfileController extends Controller
 
         // Jika data tidak ditemukan
         if (!$businessProfile || $businessProfile->id !== $id) {
-            return response()->json([
-                'message' => 'Business profile tidak ditemukan.'
-            ], 404);
+            return ApiResponse::error(
+                'Business profile tidak ditemukan.',
+                null,
+                404
+            );
         }
 
         // Update data
@@ -68,7 +77,10 @@ class BusinessProfileController extends Controller
             $request->validated()
         );
 
-        return BusinessProfileResource::make($businessProfile);
+        return ApiResponse::success(
+            'Business profile berhasil diambil.',
+            new BusinessProfileResource($businessProfile)
+        );
     }
 
     /**
@@ -86,16 +98,18 @@ class BusinessProfileController extends Controller
 
         // Validasi kepemilikan data
         if (!$businessProfile || $businessProfile->id !== $id) {
-            return response()->json([
-                'message' => 'Business profile tidak ditemukan.'
-            ], 404);
+            return ApiResponse::error(
+                'Business profile tidak ditemukan.',
+                null,
+                404
+            );
         }
 
         // Hapus data
         $this->service->delete($businessProfile);
 
-        return response()->json([
-            'message' => 'Business profile berhasil dihapus.'
-        ]);
+        return ApiResponse::success(
+            'Business profile berhasil dihapus.'
+        );
     }
 }

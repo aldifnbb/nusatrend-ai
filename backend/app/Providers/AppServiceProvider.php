@@ -38,7 +38,7 @@ class AppServiceProvider extends ServiceProvider
         // Binding Authentication Repository
         $this->app->bind(
             AuthRepositoryInterface::class,
-            AuthRepository::classs
+            AuthRepository::class
         );
 
         // Binding Authentication Service

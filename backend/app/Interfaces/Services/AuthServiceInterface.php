@@ -12,7 +12,7 @@ interface AuthServiceInterface
      * @param array $data
      * @return User
      */
-    public function register(array @data): User;
+    public function register(array $data): User;
 
     /**
      * Login pengguna
