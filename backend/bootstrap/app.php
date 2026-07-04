@@ -14,28 +14,34 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 
-use Throwable;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
+
         web: __DIR__.'/../routes/web.php',
+
+        api: __DIR__.'/../routes/api.php',
+
         commands: __DIR__.'/../routes/console.php',
+
         health: '/up',
+
     )
     ->withMiddleware(function (Middleware $middleware): void {
         //
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+
         /**
          * Seluruh request API akan selalu menghasilkan
-         * response JSON ketika terjadi exception
+         * response JSON ketika terjadi exception.
          */
         $exceptions->shouldRenderJsonWhen(function () {
             return true;
         });
 
         /**
-         * Menangaani Validation Exception
+         * Menangani Validation Exception.
          */
         $exceptions->render(function (
             ValidationException $exception
@@ -46,4 +52,6 @@ return Application::configure(basePath: dirname(__DIR__))
                 422
             );
         });
-    });
+
+    })
+    ->create();

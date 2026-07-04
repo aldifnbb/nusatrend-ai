@@ -3,20 +3,28 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    /**
+     * Trait yang digunakan:
+     *
+     * - HasApiTokens : Membuat dan mengelola token autentikasi menggunakan Laravel Sanctum.
+     * - HasFactory   : Mendukung pembuatan data dummy melalui Factory.
+     * - Notifiable   : Mendukung pengiriman notifikasi (Email, Database, dll).
+     */
+    use HasApiTokens, HasFactory, Notifiable;
 
     /**
-     * The attributes that are mass assignable.
+     * Atribut yang dapat diisi secara mass assignment.
      *
-     * @var list<string>
+     * @var array<int, string>
      */
     protected $fillable = [
         'name',
@@ -25,9 +33,9 @@ class User extends Authenticatable
     ];
 
     /**
-     * The attributes that should be hidden for serialization.
+     * Atribut yang disembunyikan ketika model dikonversi menjadi JSON.
      *
-     * @var list<string>
+     * @var array<int, string>
      */
     protected $hidden = [
         'password',
@@ -35,7 +43,7 @@ class User extends Authenticatable
     ];
 
     /**
-     * Get the attributes that should be cast.
+     * Konversi tipe data otomatis.
      *
      * @return array<string, string>
      */
@@ -47,6 +55,11 @@ class User extends Authenticatable
         ];
     }
 
+    /**
+     * Relasi One-to-One dengan BusinessProfile.
+     *
+     * Satu User hanya memiliki satu Business Profile.
+     */
     public function businessProfile()
     {
         return $this->hasOne(BusinessProfile::class);
