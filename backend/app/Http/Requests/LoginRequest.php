@@ -27,7 +27,8 @@ class LoginRequest extends FormRequest
             ],
 
             'password' => [
-                'required'
+                'required',
+                'string'
             ]
         ];
     }

@@ -5,45 +5,83 @@ namespace App\Services;
 use App\Interfaces\Repositories\BusinessProfileRepositoryInterface;
 use App\Interfaces\Services\BusinessProfileServiceInterface;
 use App\Models\BusinessProfile;
+use App\Models\User;
+use Illuminate\Validation\ValidationException;
 
 class BusinessProfileService implements BusinessProfileServiceInterface
 {
     /**
-     * Dependency Injection Repository Interface.
+     * Constructor
+     *
+     * Dependency Injection Repository
      */
     public function __construct(
         protected BusinessProfileRepositoryInterface $repository
     ) {}
 
     /**
-     * Membuat Business Profile baru.
+     * Mengambil Business Profile miliki user.
      */
-    public function create(array $data): BusinessProfile
+    public function getProfile(User $user): ?BusinessProfile
     {
+        return $this->repository->findByUserId($user->id);
+    }
+
+    /**
+     * Membuat Business Profile baru
+     */
+    public function createProfile(
+        User $user,
+        array $data
+    ): BusinessProfile {
+
+        /**
+         * Pastikan user belum memiliki
+         * Business Profile
+         */
+        $existingProfile = $this->repository->findByUserId($user->id);
+
+        if ($existingProfile) {
+            throw ValidationException::withMessages([
+                'business_profile' => [
+                    'Business Profile sudah dibuat.'
+                ]
+            ]);
+        }
+
+        /**
+         * Hubungkan Business Profile
+         * dengan user yang sedang login.
+         */
+        $data['user_id'] = $user->id;
+
         return $this->repository->create($data);
     }
 
     /**
-     * Mengubah Business Profile.
+     * Memperbarui Business Profile
      */
-    public function update(BusinessProfile $businessProfile, array $data): BusinessProfile
-    {
-        return $this->repository->update($businessProfile, $data);
-    }
+    public function updateProfile(
+        User $user,
+        array $data
+    ): BusinessProfile {
 
-    /**
-     * Mengambil Business Profile berdasarkan User ID.
-     */
-    public function getByUser(int $userId): ?BusinessProfile
-    {
-        return $this->repository->findByUser($userId);
-    }
+        /**
+         * Ambil Business Profile user.
+         */
+        $businessProfile = $this->repository->findByUserId($user->id);
 
-    /**
-     * Menghapus Business Profile.
-     */
-    public function delete(BusinessProfile $businessProfile): bool
-    {
-        return $this->repository->delete($businessProfile);
+        if (!$businessProfile) {
+            throw ValidationException::withMessages([
+                'business_profile' => [
+                    'Business Profile belum tersedia.'
+                ]
+            ]);
+        }
+
+        return $this->repository->update(
+            $businessProfile,
+            $data
+        );
     }
 }

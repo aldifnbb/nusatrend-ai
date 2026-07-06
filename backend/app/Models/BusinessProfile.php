@@ -9,17 +9,59 @@ class BusinessProfile extends Model
 {
     use HasFactory;
 
+    /**
+     * Nama tabel.
+     *
+     * Tidak wajib dituliskan karena Laravel otomatis
+     * mengenali "business_profiles".
+     * Namun kita tuliskan agar lebih eksplisit.
+     */
+    protected $table = 'business_profiles';
+
+    /**
+     * Atribut yang boleh diisi secara mass assignment.
+     */
     protected $fillable = [
+
+        // Foreign Key
         'user_id',
+
+        // Informasi dasar usaha
         'business_name',
         'category',
-        'location',
-        'target_market',
+        'sub_category',
         'description',
+
+        // Lokasi
+        'province',
+        'city',
+        'district',
+        'address',
+
+        // Informasi bisnis
+        'business_scale',
+        'target_market',
+        'price_range',
+        'established_year',
+        'employee_count',
+
+        // Media sosial
+        'instagram',
+        'tiktok',
+        'whatsapp',
+        'marketplace',
+
+        // Branding
+        'logo',
+        'business_photo',
+        'tagline',
     ];
+
     /**
-     * Relationship
-     * Business Profile belongs to User
+     * Relasi ke User.
+     *
+     * Setiap Business Profile dimiliki
+     * oleh satu User.
      */
     public function user()
     {

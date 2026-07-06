@@ -7,22 +7,31 @@ use App\Models\BusinessProfile;
 interface BusinessProfileRepositoryInterface
 {
     /**
-     * Membuat data Business Profile baru.
+     * Mengambil Business Profile
+     * berdasarkan ID User.
+     *
+     * @param int $userId
+     * @return BusinessProfile|null
+     */
+    public function findByUserId(int $userId): ?BusinessProfile;
+
+    /**
+     * Membuat Business Profile baru.
+     *
+     * @param array $data
+     * @return BusinessProfile
      */
     public function create(array $data): BusinessProfile;
 
     /**
-     * Mengubah data Business Profile.
+     * Memperbarui Business Profile.
+     *
+     * @param BusinessProfile $businessProfile
+     * @param array $data
+     * @return BusinessProfile
      */
-    public function update(BusinessProfile $businessProfile, array $data): BusinessProfile;
-
-    /**
-     * Mengambil Business Profile berdasarkan User ID.
-     */
-    public function findByUser(int $userId): ?BusinessProfile;
-
-    /**
-     * Menghapus Business Profile.
-     */
-    public function delete(BusinessProfile $businessProfile): bool;
+    public function update(
+        BusinessProfile $businessProfile,
+        array $data
+    ): BusinessProfile;
 }

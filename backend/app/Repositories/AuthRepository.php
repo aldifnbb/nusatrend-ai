@@ -8,7 +8,10 @@ use App\Models\User;
 class AuthRepository implements AuthRepositoryInterface
 {
     /**
-     * Membuat akun pengguna baru.
+     * Menyimpan data pengguna baru ke database.
+     *
+     * Method ini dipanggil oleh AuthService
+     * setelah seluruh proses validasi selesai.
      */
     public function create(array $data): User
     {
@@ -16,7 +19,10 @@ class AuthRepository implements AuthRepositoryInterface
     }
 
     /**
-     * Mengambil data user berdasarkan email.
+     * Mengambil data pengguna berdasarkan alamat email.
+     *
+     * Digunakan saat proses login
+     * untuk melakukan verifikasi password.
      */
     public function findByEmail(string $email): ?User
     {
@@ -24,7 +30,10 @@ class AuthRepository implements AuthRepositoryInterface
     }
 
     /**
-     * Menghapus seluruh token user.
+     * Menghapus seluruh token autentikasi milik pengguna.
+     *
+     * Digunakan ketika proses logout
+     * agar seluruh sesi login pengguna menjadi tidak aktif.
      */
     public function deleteTokens(User $user): void
     {

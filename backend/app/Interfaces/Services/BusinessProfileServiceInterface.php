@@ -3,26 +3,39 @@
 namespace App\Interfaces\Services;
 
 use App\Models\BusinessProfile;
+use App\Models\User;
 
 interface BusinessProfileServiceInterface
 {
     /**
-     * Membuat Business Profile.
+     * Mengambil Business Profile milik user.
+     *
+     * @param User $user
+     * @return BusinessProfile|null
      */
-    public function create(array $data): BusinessProfile;
+    public function getProfile(User $user): ?BusinessProfile;
 
     /**
-     * Mengubah Business Profile.
+     * Membuat Business Profile baru.
+     *
+     * @param User $user
+     * @param array $data
+     * @return BusinessProfile
      */
-    public function update(BusinessProfile $businessProfile, array $data): BusinessProfile;
+    public function createProfile(
+        User $user,
+        array $data
+    ): BusinessProfile;
 
     /**
-     * Mengambil Business Profile berdasarkan User ID.
+     * Memperbarui Business Profile.
+     *
+     * @param User $user
+     * @param array $data
+     * @return BusinessProfile
      */
-    public function getByUser(int $userId): ?BusinessProfile;
-
-    /**
-     * Menghapus Business Profile.
-     */
-    public function delete(BusinessProfile $businessProfile): bool;
+    public function updateProfile(
+        User $user,
+        array $data
+    ): BusinessProfile;
 }
