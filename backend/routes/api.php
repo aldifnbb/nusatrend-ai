@@ -9,18 +9,12 @@ use App\Http\Controllers\API\BusinessProfileController;
 |--------------------------------------------------------------------------
 | API Routes
 |--------------------------------------------------------------------------
-|
-| Seluruh endpoint REST API NusaTrend AI.
-|
 */
 
 /*
 |--------------------------------------------------------------------------
 | Public Routes
 |--------------------------------------------------------------------------
-|
-| Endpoint yang dapat diakses tanpa login.
-|
 */
 
 Route::post('/register', [AuthController::class, 'register']);
@@ -30,9 +24,6 @@ Route::post('/login', [AuthController::class, 'login']);
 |--------------------------------------------------------------------------
 | Protected Routes
 |--------------------------------------------------------------------------
-|
-| Endpoint yang membutuhkan autentikasi.
-|
 */
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -57,4 +48,5 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::post('/business-profile', [BusinessProfileController::class, 'store']);
 
+    Route::put('/business-profile', [BusinessProfileController::class, 'update']);
 });
