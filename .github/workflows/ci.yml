@@ -3,6 +3,9 @@ on: [push, pull_request]
 permissions:
   contents: read
 
+env:
+  TREND_MODE: demo
+
 jobs:
   app:
     runs-on: ubuntu-latest

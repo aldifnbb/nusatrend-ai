@@ -3,7 +3,9 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BusinessProfileController;
 use App\Http\Controllers\Api\CampaignController;
+use App\Http\Controllers\Api\ChatController;
 use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\OpportunityController;
 use App\Http\Controllers\Api\TrendController;
 use Illuminate\Support\Facades\Route;
@@ -25,7 +27,12 @@ $accountRoutes('me', 'business-profile');
 
 Route::prefix('v1')->group(function () use ($accountRoutes) {
     $accountRoutes('profile', 'business');
+    Route::get('map/dataset', fn () => response()->download(resource_path('reference/places/points.ndjson.gz'), 'NusaTrend-OSM.ndjson.gz'));
     Route::middleware('auth:sanctum')->group(function () {
+        Route::get('areas/{parent?}', [LocationController::class, 'areas'])->where('parent', '\d{2}(\.\d{2}){0,2}');
+        Route::get('map', [LocationController::class, 'map'])->middleware('throttle:60,1,map-');
+        Route::match(['get', 'delete'], 'chat', ChatController::class);
+        Route::post('chat', ChatController::class)->middleware('throttle:12,1,chat-');
         Route::get('dashboard', [DashboardController::class, 'index']);
         Route::get('history', [DashboardController::class, 'history']);
         Route::get('trends', [TrendController::class, 'index']);

@@ -10,7 +10,8 @@ WORKDIR /var/www/html
 COPY composer.* ./
 RUN composer install --prefer-dist --no-dev --no-scripts --no-autoloader --no-interaction
 COPY . .
-RUN composer dump-autoload --no-dev --optimize --no-interaction \
+RUN if [ -d app/Http/Controllers/API ] && [ ! -d app/Http/Controllers/Api ]; then mv app/Http/Controllers/API app/Http/Controllers/Api; fi
+RUN test -f app/Http/Controllers/Api/AuthController.php && composer dump-autoload --no-dev --optimize --no-interaction \
     && chown -R www-data:www-data storage bootstrap/cache
 ENTRYPOINT ["sh","/var/www/html/entrypoint.sh"]
 CMD ["apache2-foreground"]

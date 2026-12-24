@@ -15,9 +15,10 @@ if [ "$1" = apache2-foreground ]; then
     php artisan migrate --force
     if [ "${TREND_MODE:-live}" = demo ]; then
         php artisan trends:refresh
-    else
-        php artisan trends:refresh || echo "Pembaruan awal gagal. Periksa koneksi ke sumber tren." >&2
     fi
     chown -R www-data:www-data storage bootstrap/cache
+fi
+if [ "${3:-}" = schedule:work ] && [ "${TREND_MODE:-live}" = live ]; then
+    php artisan trends:refresh || echo "Pembaruan awal gagal. Periksa koneksi ke sumber tren." >&2
 fi
 exec docker-php-entrypoint "$@"

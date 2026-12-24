@@ -44,8 +44,8 @@ class BusinessProfileService implements BusinessProfileServiceInterface
         if ($existingProfile) {
             throw ValidationException::withMessages([
                 'business_profile' => [
-                    'Business Profile sudah dibuat.'
-                ]
+                    'Business Profile sudah dibuat.',
+                ],
             ]);
         }
 
@@ -55,7 +55,10 @@ class BusinessProfileService implements BusinessProfileServiceInterface
          */
         $data['user_id'] = $user->id;
 
-        return $this->repository->create($data);
+        $saved = $this->repository->create($data);
+        $user->setRelation('businessProfile', $saved);
+
+        return $saved;
     }
 
     /**
@@ -71,17 +74,20 @@ class BusinessProfileService implements BusinessProfileServiceInterface
          */
         $businessProfile = $this->repository->findByUserId($user->id);
 
-        if (!$businessProfile) {
+        if (! $businessProfile) {
             throw ValidationException::withMessages([
                 'business_profile' => [
-                    'Business Profile belum tersedia.'
-                ]
+                    'Business Profile belum tersedia.',
+                ],
             ]);
         }
 
-        return $this->repository->update(
+        $saved = $this->repository->update(
             $businessProfile,
             $data
         );
+        $user->setRelation('businessProfile', $saved);
+
+        return $saved;
     }
 }

@@ -48,15 +48,15 @@ Jika browser sudah terpasang, variabel lingkungan CHROMIUM_PATH dapat menunjuk l
 
 Pengujian integrasi nyata dan penilaian kualitas rekomendasi perlu dilakukan dengan izin pemilik data sebelum dipakai untuk keputusan bisnis.
 
-## Hasil pemeriksaan lokal pada 24 Desember 2026
+## Hasil pemeriksaan revisi 2 pada 24 Desember 2026
 
 | Pemeriksaan | Hasil |
 | --- | --- |
-| Laravel dengan SQLite serta PostgreSQL 17 | Masing-masing 13 tes lulus dengan 106 assertion |
-| Integrasi HTTP dengan PostgreSQL | Semua 20 permintaan dari koleksi Postman berhasil saat diputar ulang secara terprogram. Rollback dan migrasi ulang tabel baru berhasil |
-| Frontend | ESLint, build Vite serta Playwright di Chromium pada 1440 × 960 dan 390 × 844 lulus |
-| Pemasangan baru | Composer tanpa paket pengembangan, npm ci, migrasi, 1.400 observasi demo, cache rute, build dan pengujian ulang dua ukuran layar berhasil |
-| Sumber aktual | Dalam satu pengambilan, Google Trends mengembalikan 10 topik nasional dan 10 topik Sumatera Utara. Pengambilan Wikimedia menghasilkan 240 observasi. Jumlah dapat berubah |
-| Keamanan dependensi | Composer audit dan npm audit tidak melaporkan advisori tersisa pada saat pemeriksaan |
-| Docker | Konfigurasi Compose dan sintaks entrypoint diperiksa. Container belum dijalankan di lingkungan pengujian ini |
-| Gemini dan cloud | Kontrak diuji dengan respons tiruan. Belum ada panggilan Gemini berkunci atau deployment ke layanan eksternal |
+| Laravel dengan SQLite serta PostgreSQL 17 | Masing-masing 21 tes lulus dengan 192 pemeriksaan. Cakupan mencakup hierarki alamat, peta, izin per akun, pembanding indeks dan respons Gemini tiruan |
+| Pembaruan PostgreSQL | Dua migrasi baru diterapkan pada salinan skema versi pertama berisi akun dan profil uji. Nama usaha, wilayah dan volume pengamatan lama tetap terbaca. Semua 20 permintaan koleksi Postman berhasil |
+| Frontend | ESLint dan build Vite berhasil. Alur Playwright di Chromium diuji pada 1440 × 960 dan 390 × 844. Pengujian mencakup login, profil, pembatalan edit, peta, chat, tren, analisis, kampanye dan logout |
+| Data aktual | Pada pengambilan terpisah tersedia 10 topik Google nasional dan 1.457 pengamatan harian Wikimedia. Jumlah ini dapat berubah atau kosong. Tidak ada angka pengujian yang ditanam sebagai data aktual |
+| Peta | Browser memuat peta jalan, titik, dan daftar tempat di Medan Barat. Uji terpisah memblokir gambar jalan untuk memeriksa batas kecamatan cadangan |
+| Penyiapan | Autoload Composer, cache rute, migrasi, 3.920 observasi simulasi untuk empat wilayah uji dan build produksi berhasil |
+| Docker | Konfigurasi Compose dan sintaks entrypoint diperiksa. Daemon Docker tidak tersedia untuk menjalankan container di lingkungan ini |
+| Gemini | Validasi respons, isolasi riwayat, dan pemulihan saat layanan gagal diuji dengan respons tiruan. Pengujian berkunci memerlukan akses akun penyedia |

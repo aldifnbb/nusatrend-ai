@@ -1,2 +1,5 @@
 *.sh text eol=lf
 *.webp binary
+*.gz binary
+
+/backend/nusatrend_ai export-ignore

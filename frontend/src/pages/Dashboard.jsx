@@ -1,3 +1,4 @@
+import Guide from '../components/Guide'
 import { Link, useOutletContext } from 'react-router-dom'
 import { ArrowRight, MapPin, TrendingUp, ChevronRight, Lightbulb, Store } from 'lucide-react'
 import { Empty } from '../components/Common'
@@ -9,6 +10,7 @@ export default function Dashboard() {
   const {
     home: { business, latestOpportunity, trends, history },
     user,
+    refresh,
   } = useOutletContext()
   return (
     <>
@@ -29,6 +31,7 @@ export default function Dashboard() {
           </Link>
         </Button>
       </div>
+      <Guide id={user.id} />
       <div className="split">
         {latestOpportunity ? (
           <OpportunitySummary item={latestOpportunity} />
@@ -46,7 +49,10 @@ export default function Dashboard() {
           </div>
         ) : (
           <Empty title="Belum ada topik terbaru">
-            <p>Tunggu pembaruan data tren berikutnya.</p>
+            <p>Data sedang diperbarui atau sumber belum tersedia. Coba lagi dalam beberapa saat.</p>
+            <Button variant="outline" onClick={refresh}>
+              Muat ulang tren
+            </Button>
           </Empty>
         )}
         <div className="card">
@@ -62,7 +68,7 @@ export default function Dashboard() {
                 <div className="grow">
                   <b>{t.keyword}</b>
                   <p>
-                    {t.region} · {date(t.insight_date, true)}
+                    {t.source} · {t.region} · {date(t.insight_date, true)}
                   </p>
                 </div>
                 <strong>{t.popularity_score}</strong>

@@ -93,6 +93,12 @@ export default function Analysis() {
           <p>{item.reason}</p>
           <h3>Prospek</h3>
           <p>{item.forecast}</p>
+          <Button variant="outline" asChild>
+            <Link to={'/app/chat?peluang=' + item.id}>
+              Bahas di chat
+              <ArrowRight />
+            </Link>
+          </Button>
           <Generate opportunity={item} />
           <p>Materi akan tersimpan di Studio Kampanye.</p>
         </div>
