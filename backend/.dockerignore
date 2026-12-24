@@ -1,0 +1,11 @@
+.git
+.env*
+auth.json
+vendor
+node_modules
+nusatrend_ai
+database/*.sqlite*
+storage/logs/*.log
+bootstrap/cache/*.php
+storage/framework/views/*.php
+tests

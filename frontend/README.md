@@ -1,16 +1,5 @@
-# React + Vite
+# NusaTrend AI untuk web
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Jalankan `npm ci` dan `npm run dev` setelah menyiapkan [backend](../README.md). Vite meneruskan `/api` ke port 8000 secara lokal. Jika mengakses API terpisah, atur `VITE_API_URL` hingga akhiran `/api/v1` sebelum build.
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Gunakan `npm run lint`, `npm run build`, dan [panduan Playwright](../docs/07_Testing_Plan.md). Halaman dan navigasi dijelaskan di [UI-UX](../docs/UI-UX.md).

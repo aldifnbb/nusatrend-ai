@@ -1,0 +1,76 @@
+name: NusaTrend
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: nusatest
+          POSTGRES_USER: nusatest
+          POSTGRES_PASSWORD: ephemeral-test
+        ports: ["5432:5432"]
+        options: --health-cmd="pg_isready -U nusatest" --health-interval=5s --health-timeout=5s --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_sqlite, pdo_pgsql, mbstring, simplexml, curl
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Set up Laravel and test SQLite
+        working-directory: backend
+        run: |
+          cp .env.example .env
+          touch database/database.sqlite
+          composer install --prefer-dist --no-interaction
+          php artisan key:generate
+          php artisan test
+      - name: Test PostgreSQL
+        working-directory: backend
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_DATABASE: nusatest
+          DB_USERNAME: nusatest
+          DB_PASSWORD: ephemeral-test
+        run: php artisan test
+      - name: Build and test Chromium against Laravel
+        run: |
+          cd frontend
+          npm ci
+          npm run lint
+          npm run build
+          npx playwright install --with-deps chromium
+          cd ../backend
+          php artisan migrate --force
+          php artisan trends:refresh
+          php -S 127.0.0.1:8000 -t public > /tmp/nusatrend-api.log 2>&1 &
+          cd ../frontend
+          npm run test:e2e
+
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start services
+        run: |
+          docker compose config --quiet
+          docker compose up -d --build --wait --wait-timeout 240
+          curl --fail --retry 5 --retry-connrefused http://127.0.0.1:8090/app/tren | grep -q 'NusaTrend'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8090/api/v1/dashboard)" = 401
+      - if: failure()
+        run: docker compose logs --tail 50
+      - if: always()
+        run: docker compose down

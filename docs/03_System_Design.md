@@ -1,3 +1,5 @@
+> Rancangan awal. Implementasi, jadwal pengambilan data dan batas interpretasi dijelaskan di [ringkasan proyek](01_Project_Overview.md).
+
 3.1 System Architecture
 
 Saya membayangkan arsitektur seperti berikut.

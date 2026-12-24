@@ -25,14 +25,14 @@ class RegisterRequest extends FormRequest
             'name' => [
                 'required',
                 'string',
-                'max:100'
+                'max:100',
             ],
 
             // Email wajib unik
             'email' => [
                 'required',
                 'email',
-                'unique:users,email'
+                'max:255', 'unique:users,email',
             ],
 
             // Password minimal 8 karakter
@@ -41,8 +41,8 @@ class RegisterRequest extends FormRequest
                 'string',
                 'min:8',
                 'max:255',
-                'confirmed'
-            ]
+                'confirmed',
+            ],
         ];
     }
 
@@ -61,7 +61,7 @@ class RegisterRequest extends FormRequest
 
             'password.required' => 'Password wajib diisi.',
             'password.min' => 'Password minimal 8 karakter.',
-            'password.confirmed' => 'Konfirmasi password tidak sesuai.'
+            'password.confirmed' => 'Konfirmasi password tidak sesuai.',
         ];
     }
 }

@@ -1,3 +1,5 @@
+> Rancangan awal. Gunakan [API v1](API.md) untuk bidang wajib, pagination, contoh request dan koleksi Postman.
+
 API DESIGN
 NusaTrend AI
 

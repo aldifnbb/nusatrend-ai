@@ -1,3 +1,5 @@
+> Rancangan awal. Migrasi Laravel menjadi acuan skema aktual. Satu profil memakai kolom province dan city. Tabel followed_topics menyimpan seri yang diikuti. Tabel ai_logs hanya menyimpan metadata proses. Nilai popularitas dan kecocokan saat analisis disimpan di opportunities.
+
 Database Design
 NusaTrend AI
 

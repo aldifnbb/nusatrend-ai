@@ -28,24 +28,24 @@ class StoreBusinessProfileRequest extends FormRequest
             'business_name' => [
                 'required',
                 'string',
-                'max:255'
+                'max:255',
             ],
 
             'category' => [
                 'required',
                 'string',
-                'max:100'
+                'max:100',
             ],
 
             'sub_category' => [
                 'nullable',
                 'string',
-                'max:100'
+                'max:100',
             ],
 
             'description' => [
-                'required',
-                'string'
+                'required', 'max:1200',
+                'string',
             ],
 
             /**
@@ -54,24 +54,24 @@ class StoreBusinessProfileRequest extends FormRequest
             'province' => [
                 'required',
                 'string',
-                'max:100'
+                'max:100',
             ],
 
             'city' => [
                 'required',
                 'string',
-                'max:100'
+                'max:100',
             ],
 
             'district' => [
                 'nullable',
                 'string',
-                'max:100'
+                'max:100',
             ],
 
             'address' => [
-                'required',
-                'string'
+                'required', 'max:500',
+                'string',
             ],
 
             /**
@@ -82,20 +82,20 @@ class StoreBusinessProfileRequest extends FormRequest
                 Rule::in([
                     'micro',
                     'small',
-                    'medium'
-                ])
+                    'medium',
+                ]),
             ],
 
             'target_market' => [
                 'required',
                 'string',
-                'max:255'
+                'max:255',
             ],
 
             'price_range' => [
                 'nullable',
                 'string',
-                'max:100'
+                'max:100',
             ],
 
             'established_year' => [
@@ -103,13 +103,13 @@ class StoreBusinessProfileRequest extends FormRequest
                 'digits:4',
                 'integer',
                 'min:1900',
-                'max:' . date('Y')
+                'max:'.date('Y'),
             ],
 
             'employee_count' => [
                 'nullable',
                 'integer',
-                'min:0'
+                'min:0', 'max:1000000',
             ],
 
             /**
@@ -118,25 +118,25 @@ class StoreBusinessProfileRequest extends FormRequest
             'instagram' => [
                 'nullable',
                 'string',
-                'max:100'
+                'max:100',
             ],
 
             'tiktok' => [
                 'nullable',
                 'string',
-                'max:100'
+                'max:100',
             ],
 
             'whatsapp' => [
                 'nullable',
                 'string',
-                'max:20'
+                'max:20',
             ],
 
             'marketplace' => [
                 'nullable',
                 'string',
-                'max:255'
+                'max:255',
             ],
 
             /**
@@ -145,20 +145,20 @@ class StoreBusinessProfileRequest extends FormRequest
             'logo' => [
                 'nullable',
                 'string',
-                'max:255'
+                'max:255',
             ],
 
             'business_photo' => [
                 'nullable',
                 'string',
-                'max:255'
+                'max:255',
             ],
 
             'tagline' => [
                 'nullable',
                 'string',
-                'max:255'
-            ]
+                'max:255',
+            ],
         ];
     }
 
@@ -193,7 +193,7 @@ class StoreBusinessProfileRequest extends FormRequest
 
             'established_year.digits' => 'Tahun berdiri harus terdiri dari 4 digit.',
 
-            'established_year.max' => 'Tahun berdiri tidak boleh melebihi tahun sekarang.'
+            'established_year.max' => 'Tahun berdiri tidak boleh melebihi tahun sekarang.',
         ];
     }
 }
