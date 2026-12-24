@@ -42,7 +42,7 @@ class TrendImporter
     {
         // One observation per day and source. Keep earlier IDs referenced by analyses.
         foreach (array_chunk($rows, 80) as $batch) {
-            MarketInsight::upsert($batch, [...MarketInsight::TOPIC, 'insight_date'], ['popularity_score', 'volume', 'updated_at']);
+            MarketInsight::upsert($batch, [...MarketInsight::TOPIC, 'insight_date'], ['popularity_score', 'volume', 'reference_volume', 'sample_size', 'updated_at']);
         }
 
         return count($rows);
@@ -62,10 +62,16 @@ class TrendImporter
         if (! $xml || ! isset($xml->channel->item)) {
             return [];
         }
+        // Never label a national fallback feed as a province.
+        $url = (string) $xml->channel->link;
+        parse_str((string) parse_url($url, PHP_URL_QUERY), $fields);
+        if (($fields['geo'] ?? 'ID') !== $code) {
+            return [];
+        }
         $rows = [];
         foreach ($xml->channel->item as $item) {
             $keyword = Str::squish(strip_tags((string) $item->title));
-            $traffic = strtoupper((string) $item->children('ht', true)->approx_traffic);
+            $traffic = strtoupper(trim((string) $item->children('ht', true)->approx_traffic));
             $time = strtotime((string) $item->pubDate);
             if (! $time || $time < now()->subDays(3)->timestamp || $time > now()->addHour()->timestamp ||
                 ! $keyword || mb_strlen($keyword) > 150 || ! preg_match('/^([0-9,]+)([KM]?)\+?$/', $traffic, $match)) {
@@ -88,18 +94,23 @@ class TrendImporter
             }
             $rows[mb_strtolower($keyword)] = [
                 'keyword' => $keyword, 'region' => $region, 'category' => $category, 'source' => 'Google Trends',
-                'popularity_score' => min(100, round(17 * log10($volume + 1))),
                 'volume' => $volume, 'insight_date' => today()->toDateString(),
             ];
         }
 
-        return array_values($rows);
+        if (! $rows) {
+            return [];
+        }
+        $peak = max(array_column($rows, 'volume'));
+
+        return array_map(fn ($row) => $row + ['popularity_score' => (int) round(100 * $row['volume'] / $peak),
+            'reference_volume' => $peak, 'sample_size' => count($rows)], array_values($rows));
     }
 
     private function wikipedia(string $category, string $keyword): array
     {
         $article = rawurlencode(str_replace(' ', '_', $keyword));
-        $first = today('UTC')->subDays(15)->format('Ymd').'00';
+        $first = today('UTC')->subDays(55)->format('Ymd').'00';
         $last = today('UTC')->subDay()->format('Ymd').'00';
         try {
             $response = Http::withUserAgent('NusaTrendAI/1.0 (https://github.com/aldifnbb/nusatrend-ai)')
@@ -115,7 +126,7 @@ class TrendImporter
         foreach ($items as $item) {
             $stamp = $item['timestamp'] ?? '';
             $views = $item['views'] ?? null;
-            if (! is_int($views) || $views < 0 || ! is_string($stamp) || ! preg_match('/^\d{10}$/', $stamp) || $stamp < $first || $stamp > $last) {
+            if (! is_int($views) || $views < 0 || $views > 1000000000 || ! is_string($stamp) || ! preg_match('/^\d{10}$/', $stamp) || $stamp < $first || $stamp > $last) {
                 continue;
             }
             $day = Carbon::createFromFormat('!YmdH', $stamp, 'UTC');
@@ -124,11 +135,26 @@ class TrendImporter
             }
             $rows[$stamp] = [
                 'keyword' => $keyword, 'region' => 'Wikipedia Indonesia', 'category' => $category, 'source' => 'Wikimedia',
-                'volume' => $views, 'insight_date' => $day->toDateString(), 'popularity_score' => min(100, round(30 * log10(1 + $views))),
+                'volume' => $views, 'insight_date' => $day->toDateString(),
             ];
         }
 
-        return array_values($rows);
+        ksort($rows);
+        $result = [];
+        $start = today('UTC')->subDays(28)->toDateString();
+        foreach ($rows as $row) {
+            $end = $row['insight_date'];
+            if ($end < $start) {
+                continue;
+            }
+            $from = Carbon::parse($end, 'UTC')->subDays(27)->toDateString();
+            $window = array_filter($rows, fn ($d) => $d['insight_date'] >= $from && $d['insight_date'] <= $end);
+            $peak = max(array_column($window, 'volume'));
+            $result[] = $row + ['popularity_score' => $peak ? (int) round(100 * $row['volume'] / $peak) : 0,
+                'reference_volume' => $peak, 'sample_size' => count($window)];
+        }
+
+        return $result;
     }
 
     private function demo(): array
@@ -142,7 +168,7 @@ class TrendImporter
                     foreach (range(0, 13) as $offset) {
                         $day = today()->subDays($offset);
                         $score = 67 - 3 * $i + crc32($region.$keyword) % 21 + round(8 * sin($day->timestamp / 172800 + $i)) + crc32($keyword.$day->toDateString()) % 6;
-                        $rows[] = ['keyword' => $keyword, 'category' => $category, 'region' => $region, 'source' => 'Simulasi', 'volume' => null,
+                        $rows[] = ['keyword' => $keyword, 'category' => $category, 'region' => $region, 'source' => 'Simulasi', 'volume' => null, 'reference_volume' => null, 'sample_size' => null,
                             'popularity_score' => min(99, $score), 'insight_date' => $day->toDateString()];
                     }
                 }

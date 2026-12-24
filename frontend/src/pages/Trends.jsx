@@ -1,7 +1,8 @@
+import Basis from '../components/Basis'
 import { useState } from 'react'
-import { useOutletContext, useSearchParams } from 'react-router-dom'
+import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts'
-import { Bookmark, BookmarkCheck, RefreshCw } from 'lucide-react'
+import { Bookmark, BookmarkCheck, RefreshCw, MapPinned } from 'lucide-react'
 import { Button } from '../components/ui/button'
 import { Empty, Loading, Notice, Retry } from '../components/Common'
 import { Generate } from '../components/Insight'
@@ -106,6 +107,11 @@ function TrendDetail({ item, onUpdate }) {
             : 'Perkiraan volume pencarian di Google Trends.'}{' '}
         Indeks ini tidak mengukur penjualan.
       </p>
+      {data?.trend && <Basis item={data.trend} />}
+      <Link className="text-link mt-4" to="/app/peta">
+        <MapPinned />
+        Lihat peta sesuai profil usaha
+      </Link>
       {data?.series.length > 1 && (
         <details className="data-points">
           <summary>Lihat data harian</summary>
@@ -117,7 +123,11 @@ function TrendDetail({ item, onUpdate }) {
           ))}
         </details>
       )}
-      {item.stale ? (
+      {item.legacy ? (
+        <p className="mt-4">
+          Arsip indeks lama. Analisis kembali tersedia saat sumber memberikan pengamatan baru.
+        </p>
+      ) : item.stale ? (
         <p className="mt-5">
           Data sudah lebih dari tiga hari. Analisis tersedia lagi setelah pembaruan.
         </p>
@@ -132,12 +142,13 @@ export default function Trends() {
     home: { options, business },
   } = useOutletContext()
   const [params, setParams] = useSearchParams()
+  const [source, setSource] = useState('')
   const [region, setRegion] = useState('')
   const [category, setCategory] = useState('')
   const [following, setFollowing] = useState(false)
   const [limit, setLimit] = useState(10)
   const { data, error, loading, reload } = useData(
-    '/trends?' + new URLSearchParams({ category, region, followed: Number(following) }),
+    '/trends?' + new URLSearchParams({ category, region, source, followed: Number(following) }),
   )
   const item = data?.find((t) => t.id === Number(params.get('topik'))) || data?.[0]
   function change(set, value) {
@@ -153,6 +164,21 @@ export default function Trends() {
         perkembangannya.
       </p>
       <div className="filters">
+        <select
+          aria-label="Sumber tren"
+          value={source}
+          onChange={(e) => change(setSource, e.target.value)}
+        >
+          <option value="">Semua sumber</option>
+          {options.mode === 'live' ? (
+            <>
+              <option>Google Trends</option>
+              <option>Wikimedia</option>
+            </>
+          ) : (
+            <option>Simulasi</option>
+          )}
+        </select>
         <select
           aria-label="Kategori tren"
           value={category}
@@ -210,7 +236,7 @@ export default function Trends() {
                     {t.keyword} {t.followed && <BookmarkCheck className="inline text-emerald-700" />}
                   </b>
                   <p>
-                    {t.region} · {t.category}
+                    {t.region} · {t.category} · {t.source}
                   </p>
                 </div>
                 <strong>{t.popularity_score}</strong>
@@ -232,10 +258,15 @@ export default function Trends() {
               : 'Belum ada data untuk pilihan ini'
           }
         >
-          <p>Coba wilayah lain atau pilih semua kategori.</p>
+          <p>
+            {region || category || source || following
+              ? 'Coba wilayah lain atau pilih semua kategori.'
+              : 'Sumber sedang diperbarui atau belum menyediakan data terbaru. Tekan Muat ulang tren beberapa saat lagi.'}
+          </p>
           <Button
             variant="outline"
             onClick={() => {
+              setSource('')
               setCategory('')
               setRegion('')
               change(setFollowing, false)

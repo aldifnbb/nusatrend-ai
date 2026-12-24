@@ -9,7 +9,7 @@ class MarketInsight extends Model
 {
     public const TOPIC = ['source', 'region', 'category', 'keyword'];
 
-    protected $fillable = [...self::TOPIC, 'popularity_score', 'volume', 'insight_date'];
+    protected $fillable = [...self::TOPIC, 'popularity_score', 'volume', 'reference_volume', 'sample_size', 'insight_date'];
 
     public function scopeCurrentMode(Builder $query): Builder
     {
@@ -18,7 +18,8 @@ class MarketInsight extends Model
 
     public function scopeRecent(Builder $query): Builder
     {
-        return $query->currentMode()->where('insight_date', '>=', now()->subDays(3)->toDateString());
+        // Uncalibrated v1 observations stay accessible through existing bookmarks and history.
+        return $query->currentMode()->when(config('nusatrend.mode') === 'live', fn ($q) => $q->whereNotNull('reference_volume'))->where('insight_date', '>=', now()->subDays(3)->toDateString());
     }
 
     public function scopeTopic(Builder $query, array $topic): Builder

@@ -11,7 +11,7 @@ Jika port 8090 dipakai, ubah WEB_PORT di .env akar proyek lalu jalankan `docker 
 1. Sediakan PostgreSQL terkelola dengan kredensial khusus. Gunakan basis data produksi terpisah dari pengujian. Cadangkan basis data sebelum migrasi.
 2. Buat layanan dari direktori `backend` menggunakan Dockerfile di dalamnya. Arahkan domain layanan ke port 80 dan gunakan `/up` untuk pemeriksaan kesehatan.
 3. Simpan variabel privat berikut di layanan. Buat APP_KEY sekali menggunakan `php artisan key:generate --show` di lingkungan lokal dan pertahankan nilainya untuk deployment berikutnya. Jangan mempublikasikan nilainya.
-4. Proses web menjalankan migrasi dan impor awal sebelum Apache aktif. Beri waktu startup untuk impor. Jika menjalankan beberapa replika, pindahkan migrasi dan impor ke langkah pra-deploy tunggal terlebih dahulu.
+4. Proses web menjalankan migrasi sebelum Apache aktif. Dalam mode live, scheduler menjalankan impor awal saat dimulai. Jika menjalankan beberapa replika, pindahkan migrasi dan impor ke langkah pra-deploy tunggal terlebih dahulu.
 5. Buat satu layanan worker dengan image dan variabel yang sama. Gunakan perintah `php artisan schedule:work` setelah migrasi selesai. Hindari dua scheduler pada database yang sama.
 
 | Variabel | Isi |

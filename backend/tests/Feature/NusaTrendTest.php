@@ -70,7 +70,7 @@ class NusaTrendTest extends TestCase
     {
         $this->owner();
         $this->topic(['insight_date' => today()->subDay()->toDateString(), 'popularity_score' => 12]);
-        $this->topic(['source' => 'Google Trends', 'keyword' => 'Live']);
+        $this->topic(['source' => 'Google Trends', 'keyword' => 'Live', 'volume' => 800, 'reference_volume' => 1000, 'sample_size' => 3]);
         $this->topic(['category' => 'Ritel', 'region' => 'Bali']);
         $id = $this->getJson('/api/v1/trends?category=Kuliner&region=Sumatera+Utara')->assertOk()->assertJsonCount(1, 'data')->json('data.0.id');
         $this->getJson("/api/v1/trends/$id")->assertJsonPath('data.series.0.popularity_score', 12)->assertJsonCount(2, 'data.series');

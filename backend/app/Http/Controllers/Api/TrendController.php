@@ -15,7 +15,7 @@ class TrendController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $filters = $request->validate(['category' => 'nullable|string|max:100', 'region' => 'nullable|string|max:100', 'followed' => 'boolean']);
+        $filters = $request->validate(['source' => 'nullable|in:Google Trends,Wikimedia,Simulasi', 'category' => 'nullable|string|max:100', 'region' => 'nullable|string|max:100', 'followed' => 'boolean']);
 
         return ApiResponse::success('Tren pasar.', $this->trends->browse($request->user(), $filters));
     }
@@ -23,6 +23,11 @@ class TrendController extends Controller
     public function show(int $id): JsonResponse
     {
         $item = MarketInsight::currentMode()->findOrFail($id);
+
+        if ($item->source === 'Google Trends') {
+            $region = config('nusatrend.regions')[$item->region] ?? null;
+            $item->geo = $region ? 'ID-'.$region : 'ID';
+        }
 
         return ApiResponse::success('Riwayat tren.', ['trend' => $item, 'series' => $this->trends->series($item)]);
     }

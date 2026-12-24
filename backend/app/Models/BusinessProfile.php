@@ -36,6 +36,7 @@ class BusinessProfile extends Model
         'province',
         'city',
         'district',
+        'village', 'area_code',
         'address',
 
         // Informasi bisnis

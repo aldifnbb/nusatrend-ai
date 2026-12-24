@@ -68,9 +68,9 @@ export default function AuthLayout({ register = false }) {
                 name="password"
                 autoComplete={register ? 'new-password' : 'current-password'}
                 type={show ? 'text' : 'password'}
-                minLength={8}
+                minLength={register ? 8 : undefined}
                 maxLength={255}
-                placeholder="Minimal 8 karakter"
+                placeholder={register ? 'Minimal 8 karakter' : 'Masukkan kata sandi'}
               />
               <button
                 aria-label={show ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}

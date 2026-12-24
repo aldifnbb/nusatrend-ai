@@ -770,3 +770,93 @@ textarea::placeholder {
     white-space: nowrap;
   }
 }
+
+#root {
+  isolation: isolate;
+}
+.atmosphere {
+  pointer-events: none;
+  position: fixed;
+  inset: -10vh -10vw;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 18% 18%, #a4f1ce65, transparent 34%),
+    radial-gradient(ellipse at 92% 45%, #bfcbff57, transparent 38%),
+    radial-gradient(ellipse at 45% 90%, #91e9e244, transparent 36%),
+    radial-gradient(#41787414 0.8px, transparent 1px) 0 0/20px 20px,
+    #f8fbfa;
+  transition: transform 0.65s ease-out;
+}
+.read-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  z-index: 16;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: linear-gradient(90deg, #00b681, #23b9b4, #7971ee);
+  pointer-events: none;
+}
+.click-wave {
+  position: fixed;
+  width: 46px;
+  height: 46px;
+  margin: -23px;
+  border-radius: 50%;
+  border: 1px solid #22bf99;
+  background: #56dbb331;
+  pointer-events: none;
+  z-index: 9999;
+}
+.back-to-top {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  width: 44px;
+  height: 44px;
+  z-index: 8;
+  color: white;
+  box-shadow: 0 6px 22px #0b53433a;
+  background: #11594c;
+  border-radius: 50%;
+}
+.back-to-top svg {
+  margin: auto;
+}
+button,
+a,
+summary {
+  touch-action: manipulation;
+}
+.btn svg,
+.text-link svg,
+.side a svg,
+.entries a > svg,
+.landing .card {
+  transition: transform 0.25s ease;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn:not(:disabled):hover {
+    translate: 0 -2px;
+  }
+  .text-link:hover svg:last-child,
+  .entries a:hover > svg:last-child {
+    transform: translateX(3px);
+  }
+  .side a:hover svg,
+  .btn:hover svg:not(.animate-spin) {
+    transform: scale(1.1);
+  }
+  .landing .card:hover {
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::after,
+  *::before {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -75,7 +75,7 @@ const steps = [
 const faq = [
   [
     'Dari mana data tren berasal?',
-    'Mode aktual memakai Google Trends dan jumlah pembaca artikel Wikipedia bahasa Indonesia. Mode simulasi memakai data contoh yang diberi label. Setiap tren mencantumkan sumber dan tanggalnya.',
+    'Mode aktual memakai Google Trends dan jumlah tayangan artikel Wikipedia bahasa Indonesia. Mode simulasi memakai data contoh yang diberi label. Setiap tren mencantumkan sumber dan tanggalnya.',
   ],
   [
     'Apa arti skor peluang?',

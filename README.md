@@ -4,6 +4,8 @@ Aplikasi untuk membantu pemilik UMKM memilih ide yang layak diuji. Pilih topik, 
 
 Backend menggunakan Laravel 12 dan Sanctum. Frontend menggunakan React, Vite, Tailwind CSS, komponen berbasis Radix, Lucide dan Recharts. PostgreSQL dipakai di Docker. SQLite tersedia untuk pengembangan lokal.
 
+[Lihat revisi 2, tangkapan layar dan cara memakai Git bundle](docs/REVISI-2.md) · [Sumber data dan rumus indeks](docs/DATA.md)
+
 ## Jalankan di Windows dengan Docker Desktop
 
 Buka PowerShell di folder yang berisi `compose.yaml`. Jalankan perintah berikut dengan Docker Desktop aktif.
@@ -13,13 +15,27 @@ docker compose up -d --build
 docker compose ps
 ```
 
-Buka [http://localhost:8090](http://localhost:8090) setelah layanan web berjalan. Port ini dipilih agar tidak memakai port 8080. Proses pertama mengunduh image dan dependensi, menyiapkan tabel, membuat kunci lokal, lalu mengisi data simulasi. Tidak ada akun bawaan.
+Buka [http://localhost:8090](http://localhost:8090) setelah layanan web berjalan. Port ini dipilih agar tidak memakai port 8080. Proses pertama mengunduh image dan dependensi, menyiapkan tabel, membuat kunci lokal, lalu memperbarui tren aktual lewat scheduler. Web dapat dibuka sambil menunggu data masuk. Tidak ada akun bawaan.
 
-1. Pilih **Mulai gratis**, buat akun, lalu masuk.
-2. Isi profil usaha. Untuk uji cepat pilih **Kuliner**, **Sumatera Utara**, dan kota **Medan**.
-3. Buka **Tren pasar**. Saring wilayah, pilih **Matcha**, lalu klik **Ikuti** untuk memantau grafik.
-4. Pilih **Analisis peluang**. Baca alasan, cek risiko, lalu klik **Buat kampanye**.
-5. Salin caption dan tagar dari **Studio Kampanye**. Analisis tersimpan di **Peluang usaha** dan **Riwayat**.
+1. Daftar dan masuk. Jika sudah punya akun, gunakan akun yang sama.
+2. Cari jenis usaha, misalnya **kopi**, lalu pilih **Kedai kopi dan kafe**. Contoh urutan wilayah adalah **Sumatera Utara → Kota Medan → Medan Barat → Kesawan**. Isi detail alamat, deskripsi dan target pasar.
+3. Setelah menyimpan, ikuti delapan langkah pada dashboard. Profil yang sudah disimpan dibuka dalam mode baca. Gunakan **Edit profil usaha** untuk mengubahnya.
+4. Buka **Tren pasar**, pilih sumber dan topik. Lihat volume, dasar indeks serta grafik. Tekan **Ikuti** untuk menyimpan topik. Buka **Peta usaha** untuk meninjau usaha serupa dan titik survei.
+5. Pilih **Analisis peluang**. Buka **Bahas di chat** untuk membicarakan hasilnya, lalu **Buat kampanye** dan salin materi dari **Studio Kampanye**. Riwayat menampilkan analisis dan kampanye sebelumnya.
+
+## Memperbarui instalasi lama di Windows
+
+Ekstrak arsip ke folder baru agar kapitalisasi direktori controller tetap tepat. Jalankan dari folder baru yang berisi compose.yaml. Proyek Compose tetap bernama nusatrend sehingga volume PostgreSQL dan kunci lokal dapat dipakai kembali jika nama proyek dan konteks Docker sama. Jika sebelumnya menggunakan nama proyek kustom, gunakan nama lama melalui opsi -p. Pertahankan POSTGRES_PASSWORD dan pengaturan lama yang disesuaikan di .env akar. Jangan salin folder backend, vendor atau node_modules lama. Hindari menghapus volume. Cadangkan database penting sebelum pembaruan.
+
+~~~powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+notepad .env
+docker compose up -d --build --force-recreate
+docker compose ps
+docker compose exec api php artisan migrate:status
+~~~
+
+Gunakan TREND_MODE=live di .env untuk menampilkan data aktual. Dua migrasi baru menambah kolom wilayah, pembanding indeks dan tabel percakapan. Migrasi berjalan otomatis saat API dimulai. Profil lama tetap dapat dibaca. Pilih ulang wilayah dan subkategori saat mengedit pertama kali. Data simulasi lama tetap tersimpan dan dipisahkan dari daftar tren aktual. Berikut perintah untuk melihat log lalu menghentikan aplikasi bila sudah selesai.
 
 ```powershell
 docker compose logs --tail 60 api scheduler
@@ -30,18 +46,20 @@ Perintah terakhir menghentikan layanan. Data tetap berada di volume Docker. Jang
 
 ## Aktifkan data aktual dan Gemini
 
-Kedua pengaturan ini independen. Simulasi dan aturan lokal aktif secara bawaan agar aplikasi bisa dicoba tanpa akun penyedia layanan.
+Kedua pengaturan ini independen. Data aktual dan aturan lokal aktif secara bawaan. Pengambilan tren memerlukan internet. [Sumber, rumus indeks, peta dan batasan](docs/DATA.md) menjelaskan cakupan data.
 
 | Pengaturan | Fungsi |
 | --- | --- |
 | `TREND_MODE=demo` | Grafik sintetis 14 hari yang berlabel Simulasi |
 | `TREND_MODE=live` | Google Trends nasional dan provinsi yang sudah memiliki profil, serta statistik harian artikel Wikipedia bahasa Indonesia |
 | `GEMINI_API_KEY` kosong | Perhitungan dan saran dari aturan lokal |
-| `GEMINI_API_KEY` terisi | Laravel meminta respons terstruktur dari Gemini dan memvalidasinya. Jika layanan gagal, hasil diberi label Aturan lokal |
+| `GEMINI_API_KEY` terisi | Laravel meminta respons terstruktur dari Gemini dan memvalidasinya. Jika layanan gagal, hasil diberi label Aturan lokal atau Panduan lokal |
 | `GEMINI_MODEL` | Model dapat disesuaikan dengan akses akun penyedia |
 | `WEB_PORT` | Port web lokal, bawaan 8090 |
 
 Untuk Compose, salin `.env.example` di akar proyek menjadi `.env` jika belum ada. Ubah pengaturan di sana dan jalankan `docker compose up -d`. Untuk instalasi tanpa Docker, ubah `backend/.env`. Simpan API key hanya di lingkungan backend. Jangan pernah menuliskannya di variabel `VITE_*`, kode, atau Git.
+
+Untuk chat Gemini, isi GEMINI_API_KEY di .env akar dan sesuaikan GEMINI_MODEL dengan model generateContent yang tersedia di akun. Jalankan ulang Docker Compose. Chat umum dan setiap hasil analisis mempunyai percakapan terpisah. Riwayat disimpan per akun di PostgreSQL dan dapat dihapus dari aplikasi. Dengan kunci aktif, pertanyaan, enam tanya jawab sebelumnya, ringkasan usaha dan analisis yang dipilih dikirim ke Gemini. Hindari memasukkan rahasia ke kolom bebas. Tanpa kunci, chat menyediakan panduan berbasis kata kunci.
 
 Setelah membuat profil, perbarui data wilayah secara manual dengan `docker compose exec api php artisan trends:refresh` atau tunggu jadwal. Pembaruan tren Google berjalan setiap 15 menit dalam mode aktual. Pembaruan lengkap dijadwalkan pukul 08.05 WIB. Tanggal suatu topik bisa lebih lama jika sumber belum memiliki data baru.
 

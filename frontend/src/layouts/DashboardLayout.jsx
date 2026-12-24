@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
+  MapPinned,
+  MessagesSquare,
   ChartNoAxesCombined,
   Lightbulb,
   Megaphone,
@@ -23,7 +25,9 @@ import '../workspace.css'
 const links = [
   ['', LayoutDashboard, 'Dashboard'],
   ['tren', ChartNoAxesCombined, 'Tren pasar'],
+  ['peta', MapPinned, 'Peta usaha'],
   ['peluang', Lightbulb, 'Peluang usaha'],
+  ['chat', MessagesSquare, 'Chat usaha'],
   ['kampanye', Megaphone, 'Studio Kampanye'],
   ['riwayat', History, 'Riwayat'],
   ['profil', Store, 'Profil usaha'],
@@ -96,7 +100,7 @@ export default function DashboardLayout() {
       <div className="side-footer">
         <div className="mode">
           <Sparkles />
-          <span>{options.gemini ? 'Gemini aktif' : 'Aturan lokal'}</span>
+          <span>{options.gemini ? 'Gemini dikonfigurasi' : 'Aturan lokal'}</span>
         </div>
         <Notice error message={error} />
         <Button variant="ghost" busy={busy} onClick={logout}>

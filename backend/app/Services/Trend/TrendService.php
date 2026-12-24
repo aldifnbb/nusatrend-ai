@@ -12,7 +12,8 @@ class TrendService
     public function options(): array
     {
         return [
-            'categories' => array_keys(config('nusatrend.topics')),
+            'categories' => array_keys(config('industries')),
+            'industries' => array_map('array_keys', config('industries')),
             'provinces' => array_keys(config('nusatrend.regions')),
             'mode' => config('nusatrend.mode'),
             'gemini' => filled(config('nusatrend.gemini_key')),
@@ -24,7 +25,7 @@ class TrendService
     {
         $keys = MarketInsight::TOPIC;
         $query = empty($filters['followed']) ? MarketInsight::recent() : MarketInsight::currentMode();
-        foreach (['category', 'region'] as $key) {
+        foreach (['category', 'region', 'source'] as $key) {
             if (! empty($filters[$key])) {
                 $query->where($key, $filters[$key]);
             }
@@ -57,6 +58,7 @@ class TrendService
             ->get()->each(function ($item) {
                 $item->followed = $item->bookmark_id !== null;
                 unset($item->bookmark_id);
+                $item->legacy = $item->source !== 'Simulasi' && $item->reference_volume === null;
                 $item->stale = $item->insight_date < today()->subDays(3)->toDateString();
             });
     }
@@ -64,8 +66,9 @@ class TrendService
     public function series(MarketInsight $item): Collection
     {
         return MarketInsight::topic($item->only(MarketInsight::TOPIC))
+            ->when($item->reference_volume === null, fn ($q) => $q->whereNull('reference_volume'), fn ($q) => $q->whereNotNull('reference_volume'))
             ->where('insight_date', '<=', $item->insight_date)
-            ->orderByDesc('insight_date')->limit(30)->get(['insight_date', 'popularity_score', 'volume'])->reverse()->values();
+            ->orderByDesc('insight_date')->limit(30)->get(['insight_date', 'popularity_score', 'volume', 'reference_volume', 'sample_size'])->reverse()->values();
     }
 
     public function follow(User $user, MarketInsight $item, bool $follow): void

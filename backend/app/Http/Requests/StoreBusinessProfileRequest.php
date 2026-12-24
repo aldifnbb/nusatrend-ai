@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Services\Location\RegionDirectory;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class StoreBusinessProfileRequest extends FormRequest
 {
@@ -18,6 +20,25 @@ class StoreBusinessProfileRequest extends FormRequest
     /**
      * Aturan validasi Business Profile.
      */
+    protected function prepareForValidation(): void
+    {
+        $code = $this->input('area_code');
+        if ($code === null && ! $this->user()?->businessProfile()->value('area_code')) {
+            return;
+        }
+        $address = is_string($code) ? app(RegionDirectory::class)->address($code) : null;
+        if (! $address) {
+            throw ValidationException::withMessages(['area_code' => 'Pilih desa atau kelurahan yang valid.']);
+        }
+        $category = $this->input('category');
+        $sub = $this->input('sub_category');
+        $catalog = config('industries');
+        if (! is_string($category) || ! is_string($sub) || ! isset($catalog[$category][$sub])) {
+            throw ValidationException::withMessages(['sub_category' => 'Pilih subkategori yang sesuai dengan kategori usaha.']);
+        }
+        $this->merge($address);
+    }
+
     public function rules(): array
     {
         return [
@@ -25,6 +46,8 @@ class StoreBusinessProfileRequest extends FormRequest
             /**
              * Informasi dasar usaha
              */
+            'area_code' => ['sometimes', 'string', 'max:13'],
+            'village' => [Rule::excludeIf(! $this->filled('area_code')), 'string', 'max:100'],
             'business_name' => [
                 'required',
                 'string',
